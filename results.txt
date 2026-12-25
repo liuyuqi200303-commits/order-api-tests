@@ -1,7 +1,4 @@
-============================= test session starts =============================
-platform win32 -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
-collected 30 items
-
-test_orders.py ..............................                            [100%]
-
-============================= 30 passed in 2.20s ==============================
+SQLite / Python 3.12
+87 passed in 11.08s
+MySQL 8.0.40 / Python 3.12
+87 passed in 40.01s

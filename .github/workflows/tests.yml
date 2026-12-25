@@ -1,0 +1,41 @@
+name: Regression
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  tests:
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: mysql
+          - os: ubuntu-latest
+            target: sqlite
+    runs-on: ${{ matrix.os }}
+    env:
+      BROWSER: ${{ matrix.target == 'edge' && 'edge' || 'chrome' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Start runner-local MySQL
+        if: matrix.target == 'mysql'
+        run: |
+          sudo systemctl start mysql
+          echo "QA_MYSQL_PORT=3306" >> "$GITHUB_ENV"
+          echo "QA_MYSQL_PASSWORD=root" >> "$GITHUB_ENV"
+      - run: python -m pytest -q --junitxml=artifacts/results.xml
+      - if: always()
+        run: python export_cases.py
+      - if: always()
+        run: npx --yes allure-commandline@2.46.1 generate artifacts/allure-results --single-file -o artifacts/report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.target }}
+          path: artifacts/
+          retention-days: 14
